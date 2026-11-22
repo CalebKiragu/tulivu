@@ -138,3 +138,17 @@
 - `tulivu-backend/` repo: API/server, drizzle, tests, backend Dockerfile, backend CI/deploy/secrets workflows, `infra/` (compose, Caddy, deploy/ssm-sync/push/backup/restore/init/install scripts, systemd units, env examples), vendored shared packages
 
 **Not done (requires your decisions/access):** GitHub repo creation/remotes/branch protection, AWS bootstrap (OIDC/IAM/ECR/SSM), SSM seeding, host secrets-sync install, compose/ECR cutover on `tulivu-prod`, Amplify repoint to `tulivu-web`, shared-package submodule/registry wiring, full parity CI green on split repos, and removal/retirement of legacy monorepo after verified cutover.
+
+## 9. Dev environment implementation status (2026-11-22)
+
+### Repo-side (done locally)
+- **Branches:** `dev` created and synced with `main` in `tulivu-web`, `tulivu-backend`, and `tulivu-packages`.
+- **Web (`tulivu-web`, dev branch):** `amplify.yml` uses `VITE_API_BASE_URL` from Amplify branch env (default fallback `https://api.tulivu.app`); `.env.development.example` points to `https://dev-api.tulivu.app`; README documents `main` (prod) and `dev` (staging) branch mapping. CI workflow runs on `dev` and `main`.
+- **Backend (`tulivu-backend`, dev branch):** CI/deploy/secrets workflows support `dev` and `main`; `infra/compose.dev.yml`, `.env.dev.example`, Caddy dev-host template, and infra README dev provisioning checklist added. Deploy target: `./scripts/deploy.sh dev sha-<commit>`; SSM prefix `/tulivu/dev/<KEY>`.
+- **Verification:** `tulivu-packages` typecheck pass; `tulivu-backend` typecheck pass + 40/40 tests pass; `tulivu-web` typecheck pass + production build pass.
+
+### Still required (your access/actions)
+- **GitHub:** create/push repos (or configure remotes), protect `dev`/`main`, set repo vars/secrets (OIDC role ARNs, ECR registry, deploy SSH/host, `DEPLOY_ENABLED` per env when ready), connect Amplify app to `tulivu-web` with `main` and `dev` branches.
+- **Amplify dev branch:** set branch env var `VITE_API_BASE_URL=https://dev-api.tulivu.app` (or chosen dev API host); keep SPA rewrite to `/index.html` (200).
+- **AWS/dev infra:** provision dev API DNS (`dev-api.tulivu.app`), dev DB/role, SSM `/tulivu/dev/*` secrets, ECR/OIDC/IAM per skill, host env files, enable Caddy dev host, run secrets-sync + deploy for dev. Can share `tulivu-prod` host as separate compose project (`tulivu-dev`) if capacity allows, or use a separate host.
+- **Prod remains unchanged** until Phase 6 cutover with verified backup/rollback.
