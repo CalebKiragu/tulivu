@@ -8,3 +8,9 @@ var/
 coverage/
 .pnpm-store/
 apps/web/drizzle/meta/_journal.json.bak
+
+# Split workspace target repos (scaffolded during migration; managed as separate repos)
+/tulivu-web/
+/tulivu-backend/
+/tulivu-packages/
+/tulivu.code-workspace
