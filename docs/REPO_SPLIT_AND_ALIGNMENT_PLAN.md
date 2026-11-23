@@ -152,3 +152,13 @@
 - **Amplify dev branch:** set branch env var `VITE_API_BASE_URL=https://dev-api.tulivu.app` (or chosen dev API host); keep SPA rewrite to `/index.html` (200).
 - **AWS/dev infra:** provision dev API DNS (`dev-api.tulivu.app`), dev DB/role, SSM `/tulivu/dev/*` secrets, ECR/OIDC/IAM per skill, host env files, enable Caddy dev host, run secrets-sync + deploy for dev. Can share `tulivu-prod` host as separate compose project (`tulivu-dev`) if capacity allows, or use a separate host.
 - **Prod remains unchanged** until Phase 6 cutover with verified backup/rollback.
+
+## 10. Remote setup status (2026-11-23)
+
+- **GitHub remotes configured and pushed (main+dev):**
+  - `tulivu-web` → https://github.com/CalebKiragu/tulivu-web.git
+  - `tulivu-backend` → https://github.com/CalebKiragu/tulivu-backend.git
+  - `tulivu-packages` → https://github.com/CalebKiragu/tulivu-packages.git
+- **Shared packages wiring:** `packages/` in `tulivu-web` and `tulivu-backend` is now a git submodule pinned to `tulivu-packages` (`main` commit at time of wiring). CI/deploy checkouts updated with `submodules: recursive`; READMEs updated. Vendored copies removed.
+- **Sanity check after wiring:** web and backend typechecks pass.
+- **Still requires your access:** branch protection/required checks, GitHub repo vars/secrets + OIDC/AWS bootstrap, Amplify connection (main+dev, branch env vars), dev DNS/DB/SSM/host provisioning, and prod compose/ECR/SSM cutover with backup+rollback.
