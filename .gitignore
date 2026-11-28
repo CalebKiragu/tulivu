@@ -14,3 +14,7 @@ apps/web/drizzle/meta/_journal.json.bak
 /tulivu-backend/
 /tulivu-packages/
 /tulivu.code-workspace
+
+# Local SSH keys (never commit)
+*.pem
+*.key
