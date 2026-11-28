@@ -162,3 +162,12 @@
 - **Shared packages wiring:** `packages/` in `tulivu-web` and `tulivu-backend` is now a git submodule pinned to `tulivu-packages` (`main` commit at time of wiring). CI/deploy checkouts updated with `submodules: recursive`; READMEs updated. Vendored copies removed.
 - **Sanity check after wiring:** web and backend typechecks pass.
 - **Still requires your access:** branch protection/required checks, GitHub repo vars/secrets + OIDC/AWS bootstrap, Amplify connection (main+dev, branch env vars), dev DNS/DB/SSM/host provisioning, and prod compose/ECR/SSM cutover with backup+rollback.
+
+## 11. Physical rename + shared-host dev/prod (2026-11-28)
+
+- **Lightsail physical rename completed:** `tulivu-prod` (snapshot `tulivu-prod-to-systems-2026-11-28`, available) → deleted after static IP detach → recreated as **`tulivu-systems`** (`small_3_0`, `us-west-2a`, key pair `tulivu-ssh`, dualstack). Static IP `tulivu-prod-ip` (`16.147.139.144`) reattached. Firewall ports 22/80/443 tcp + 443 udp restored. SSH verified with `tulivu-ssh.pem`.
+- **Prod restored:** `tulivu-caddy`, `tulivu-postgres`, `tulivu-api` healthy on same host after recreate.
+- **Dev/prod split on same host:** `tulivu_dev` DB/user created; `/home/ubuntu/tulivu.env.dev` created (isolated SESSION_SECRET, dev URLs/CORS/DB); Caddy dev host `dev-api.tulivu.app` enabled; `tulivu-dev-api` running on `127.0.0.1:8788` (384m/0.5cpu) with healthcheck. Prod remains on `127.0.0.1:8787`.
+- **DNS:** `dev-api.tulivu.app` A → `16.147.139.144`; `dev.tulivu.app` CNAME → `dev.d1od9e2r6kgpgt.amplifyapp.com`.
+- **Amplify:** `dev` branch created (DEVELOPMENT, auto-build, `VITE_API_BASE_URL=https://dev-api.tulivu.app`). Caveat: Amplify app still connected to old `CalebKiragu/tulivu` repo; repoint to `tulivu-web` and configure dev custom domain association as needed.
+- **Verification:** prod and dev local/public `/api/health` return 200.
